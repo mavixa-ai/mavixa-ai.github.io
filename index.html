@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09090f">
+<title>MAVIXA — AI-видеостудия</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#09090f;color:white;font-family:Arial,sans-serif}
+header{padding:18px 6%;border-bottom:1px solid #29293d;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-size:25px;font-weight:800;letter-spacing:2px}
+.logo span,h1 span{color:#a78bfa}
+nav{display:flex;gap:9px;align-items:center}
+button{cursor:pointer}
+.navbtn{background:#171523;border:1px solid #49405f;color:white;border-radius:10px;padding:10px 13px}
+.primary{background:linear-gradient(100deg,#8055e9,#b06af5);border:0;color:white;border-radius:10px;padding:11px 15px;font-weight:bold}
+main{max-width:760px;margin:35px auto;padding:0 18px}
+h1{font-size:clamp(35px,8vw,52px);margin:16px 0}
+h1 span{display:block}
+.sub{color:#aaaabe;line-height:1.6}
+.panel{background:#14141f;border:1px solid #29293d;border-radius:18px;padding:20px;margin-top:24px}
+.section{font-weight:bold;margin:20px 0 12px}
+textarea,select,input{width:100%;padding:14px;background:#0d0d16;border:1px solid #343449;border-radius:11px;color:white;font-size:15px}
+textarea{min-height:95px;resize:vertical}
+.styles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.style{padding:15px;background:#0d0d16;border:1px solid #343449;color:white;border-radius:12px;text-align:left}
+.style.active{border:2px solid #a78bfa;background:#241b38}
+.style span{display:block;font-size:22px;margin-bottom:7px}
+.style small{display:block;color:#aaaabe;margin-top:5px}
+.upload{display:block;text-align:center;padding:20px;border:1px dashed #77708e;border-radius:12px;color:#d4c7ff}
+.upload input{display:none}
+#preview{display:none;max-width:100%;max-height:260px;margin-top:12px;border-radius:12px}
+.create{width:100%;padding:16px;margin-top:20px}
+.note,footer{font-size:12px;color:#9292a8;text-align:center;line-height:1.6}
+.tabs{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.tab{padding:10px 14px;border:1px solid #39334d;border-radius:10px;background:#11111b;color:#ccc}
+.tab.active{background:#302347;color:white;border-color:#a78bfa}
+.content{display:none}
+.content.active{display:block}
+.video-empty{text-align:center;padding:28px 10px;color:#aaaabe}
+.video-empty div{font-size:38px;margin-bottom:12px}
+.modal{display:none;position:fixed;inset:0;background:#000b;z-index:5;align-items:center;justify-content:center;padding:18px}
+.modal.show{display:flex}
+.modalbox{width:100%;max-width:410px;background:#171523;border:1px solid #51416f;border-radius:18px;padding:22px}
+.modalbox h2{margin-top:0}
+.modalbox input{margin:8px 0 12px}
+.close{float:right;background:none;border:0;color:#aaa;font-size:23px}
+footer{padding:30px}
+@media(max-width:440px){header{padding:15px 4%}.logo{font-size:21px}.navbtn,.primary{padding:9px;font-size:12px}.panel{padding:16px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">MAVI<span>XA</span></div>
+  <nav>
+    <button class="navbtn" onclick="openModal()">Войти</button>
+    <button class="primary" onclick="showCabinet()">Мой профиль</button>
+  </nav>
+</header>
+
+<main>
+  <div class="content active" id="studio">
+    <div style="color:#b69aff;font-size:12px;letter-spacing:2px">ТВОЯ AI-СТУДИЯ</div>
+    <h1>Твоя фантазия.<span>Твоё видео.</span></h1>
+    <p class="sub">Создавай видео без границ. Опиши идею, выбери стиль и подготовь проект.</p>
+
+    <section class="panel">
+      <div class="section">1. Опиши своё видео</div>
+      <textarea id="prompt" placeholder="Например: спортивный автомобиль едет по ночному городу..."></textarea>
+
+      <div class="section">2. Выбери стиль</div>
+      <div class="styles">
+        <button class="style active" onclick="chooseStyle(this,'Реализм')"><span>📸</span>Реализм<small>Как настоящая съёмка</small></button>
+        <button class="style" onclick="chooseStyle(this,'Кино')"><span>🎬</span>Кино<small>Эффект фильма</small></button>
+        <button class="style" onclick="chooseStyle(this,'Аниме')"><span>🌸</span>Аниме<small>Японская анимация</small></button>
+        <button class="style" onclick="chooseStyle(this,'Мультфильм')"><span>🎨</span>Мультфильм<small>Мир фантазии</small></button>
+      </div>
+
+      <div class="section">3. Формат видео</div>
+      <select id="format">
+        <option>Вертикальный — 9:16</option>
+        <option>Горизонтальный — 16:9</option>
+        <option>Квадратный — 1:1</option>
+      </select>
+
+      <div class="section">4. Фотография</div>
+      <label class="upload">
+        ＋ Загрузить фотографию
+        <input type="file" id="photo" accept="image/*">
+      </label>
+      <img id="preview" alt="Предпросмотр фотографии">
+
+      <button class="primary create" onclick="createVideo()">✨ Подготовить проект</button>
+      <p class="note">Демонстрационная версия. Генерация видео пока не подключена.</p>
+    </section>
+  </div>
+
+  <div class="content" id="cabinet">
+    <div style="color:#b69aff;font-size:12px;letter-spacing:2px">ЛИЧНОЕ ПРОСТРАНСТВО</div>
+    <h1>Мой профиль</h1>
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('profile',this)">Профиль</button>
+      <button class="tab" onclick="showTab('videos',this)">Мои видео</button>
+    </div>
+
+    <section class="panel" id="profile">
+      <div style="font-size:42px">👤</div>
+      <h2>Добро пожаловать в MAVIXA!</h2>
+      <p class="sub">Здесь будет находиться твой профиль и информация об аккаунте.</p>
+      <button class="primary" onclick="openModal()">Войти или зарегистрироваться</button>
+    </section>
+
+    <section class="panel" id="videos" style="display:none">
+      <h2>Мои видео</h2>
+      <div class="video-empty">
+        <div>🎬</div>
+        Здесь будут храниться твои проекты и готовые видео.
+        <p>Пока у тебя нет сохранённых видео.</p>
+      </div>
+      <button class="primary" onclick="showStudio()">Создать проект</button>
+    </section>
+    <p><button class="navbtn" onclick="showStudio()">← Вернуться в студию</button></p>
+  </div>
+</main>
+
+<div class="modal" id="loginModal">
+  <div class="modalbox">
+    <button class="close" onclick="closeModal()">×</button>
+    <h2>Добро пожаловать!</h2>
+    <p class="sub">В будущем здесь будет настоящий вход в MAVIXA.</p>
+    <label>Электронная почта</label>
+    <input type="email" placeholder="name@example.com">
+    <label>Пароль</label>
+    <input type="password" placeholder="Пароль">
+    <button class="primary" style="width:100%;margin-top:12px" onclick="alert('Регистрация и вход будут подключены на следующем этапе. Это пока демонстрация.')">Продолжить</button>
+    <p class="note">Пока не вводи настоящие пароли. Аккаунты ещё не подключены.</p>
+  </div>
+</div>
+
+<footer>© 2026 MAVIXA · Создавай видео без границ</footer>
+
+<script>
+let selectedStyle="Реализм";
+
+function chooseStyle(button,style){
+  document.querySelectorAll(".style").forEach(x=>x.classList.remove("active"));
+  button.classList.add("active");
+  selectedStyle=style;
+}
+function showCabinet(){
+  document.getElementById("studio").classList.remove("active");
+  document.getElementById("cabinet").classList.add("active");
+}
+function showStudio(){
+  document.getElementById("cabinet").classList.remove("active");
+  document.getElementById("studio").classList.add("active");
+}
+function showTab(id,button){
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+  button.classList.add("active");
+  document.getElementById("profile").style.display=id==="profile"?"block":"none";
+  document.getElementById("videos").style.display=id==="videos"?"block":"none";
+}
+function openModal(){document.getElementById("loginModal").classList.add("show")}
+function closeModal(){document.getElementById("loginModal").classList.remove("show")}
+
+document.getElementById("photo").addEventListener("change",function(){
+  const file=this.files[0];
+  if(!file)return;
+  if(!file.type.startsWith("image/")){alert("Выбери изображение.");this.value="";return}
+  if(file.size>10*1024*1024){alert("Максимальный размер — 10 МБ.");this.value="";return}
+  const preview=document.getElementById("preview");
+  preview.src=URL.createObjectURL(file);
+  preview.style.display="block";
+});
+function createVideo(){
+  const prompt=document.getElementById("prompt").value.trim();
+  if(!prompt){alert("Сначала опиши своё видео.");return}
+  alert("Проект подготовлен!\nСтиль: "+selectedStyle+"\nФормат: "+document.getElementById("format").value+"\n\nНастоящая генерация будет подключена позже.");
+}
+</script>
+</body>
+</html>
