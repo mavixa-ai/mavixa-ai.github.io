@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090811">
+  <title>MAVIXA — Создавай видео без границ</title>
+  <style>
+    :root{color-scheme:dark;--bg:#090811;--panel:#13111f;--line:#29243c;--muted:#a7a1b8;--purple:#8b5cf6;--pink:#c084fc;--white:#f8f7ff}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#35205d 0,transparent 48%),var(--bg);color:var(--white);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+    .wrap{width:min(920px,92%);margin:auto}.top{display:flex;align-items:center;justify-content:space-between;padding:22px 0}.logo{font-size:25px;font-weight:900;letter-spacing:3px}.logo span{color:#b794ff}.tag{color:var(--muted);font-size:13px}
+    .hero{text-align:center;padding:56px 0 34px}.eyebrow{color:#c4a8ff;text-transform:uppercase;letter-spacing:3px;font-size:12px;font-weight:700}.hero h1{font-size:clamp(38px,8vw,68px);line-height:1.04;margin:16px 0;background:linear-gradient(90deg,#fff,#c4a5ff);background-clip:text;color:transparent}.hero p{color:var(--muted);max-width:560px;margin:0 auto 25px}
+    .panel{background:linear-gradient(145deg,rgba(26,22,42,.96),rgba(15,13,25,.96));border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 20px 70px #0006;margin:22px auto}.panel h2{margin:0 0 5px;font-size:22px}.sub{color:var(--muted);font-size:14px;margin:0 0 18px}
+    label{display:block;font-size:14px;margin:14px 0 7px;color:#ddd7ed}input,textarea,select{width:100%;border:1px solid #39324f;border-radius:12px;background:#0d0b16;color:white;padding:13px 14px;font:inherit;outline:none}textarea{min-height:110px;resize:vertical}input:focus,textarea:focus,select:focus{border-color:var(--purple)}
+    .btn{border:0;border-radius:12px;padding:13px 18px;background:linear-gradient(100deg,#7545df,#a855f7);color:white;font-weight:750;font-size:15px;cursor:pointer}.btn:disabled{opacity:.55;cursor:wait}.btn.secondary{background:#242036;border:1px solid #40365b}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.note{font-size:13px;color:var(--muted);margin-top:13px}.status{margin-top:14px;font-size:14px;min-height:22px;color:#c4a5ff}.hidden{display:none!important}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.userline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.footer{text-align:center;color:#777187;font-size:12px;padding:35px 0}
+    @media(max-width:600px){.hero{padding-top:35px}.panel{padding:18px}.grid{grid-template-columns:1fr}.tag{display:none}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top"><div class="logo">MAVI<span>XA</span></div><div class="tag">AI VIDEO STUDIO</div></header>
+    <main>
+      <section class="hero">
+        <div class="eyebrow">Твори без ограничений</div>
+        <h1>Твоя фантазия.<br>Твоё видео.</h1>
+        <p>Создавай видео без границ. MAVIXA — пространство для будущего твоих идей.</p>
+      </section>
+
+      <section class="panel" id="authPanel">
+        <h2 id="authTitle">Добро пожаловать в MAVIXA</h2>
+        <p class="sub" id="authSubtitle">Войди или создай аккаунт, чтобы открыть личный кабинет.</p>
+        <div id="signupNameWrap" class="hidden">
+          <label for="displayName">Как тебя называть?</label>
+          <input id="displayName" autocomplete="name" placeholder="Твоё имя">
+        </div>
+        <label for="email">Электронная почта</label>
+        <input id="email" type="email" autocomplete="email" placeholder="name@example.com">
+        <label for="password">Пароль</label>
+        <input id="password" type="password" autocomplete="current-password" placeholder="Не менее 6 символов">
+        <div class="actions">
+          <button class="btn" id="mainAuthBtn">Войти</button>
+          <button class="btn secondary" id="toggleModeBtn">Создать аккаунт</button>
+        </div>
+        <div class="status" id="authStatus" role="status" aria-live="polite"></div>
+        <p class="note">При регистрации мы отправим письмо для подтверждения адреса электронной почты.</p>
+      </section>
+
+      <section class="panel hidden" id="accountPanel">
+        <div class="userline"><div><h2>Личный кабинет</h2><p class="sub" id="userEmail"></p></div><button class="btn secondary" id="logoutBtn">Выйти</button></div>
+        <label for="profileName">Имя профиля</label>
+        <input id="profileName" placeholder="Как тебя называть?">
+        <div class="actions"><button class="btn" id="saveProfileBtn">Сохранить профиль</button></div>
+        <div class="status" id="profileStatus" role="status" aria-live="polite"></div>
+        <div style="border-top:1px solid var(--line);margin-top:22px;padding-top:18px">
+          <h2>Создание видео</h2>
+          <p class="sub">Следующий этап — подключение настоящей AI-генерации видео.</p>
+          <label for="prompt">Опиши, какое видео хочешь создать</label>
+          <textarea id="prompt" placeholder="Например: кинематографичный вид футуристического города на закате..."></textarea>
+          <div class="grid">
+            <div><label for="style">Стиль</label><select id="style"><option>Реализм</option><option>Кино</option><option>Аниме</option><option>Мультфильм</option></select></div>
+            <div><label for="photo">Исходное фото (необязательно)</label><input id="photo" type="file" accept="image/*"></div>
+          </div>
+          <div class="status">Генерация видео пока не подключена. Это будет следующий этап.</div>
+        </div>
+      </section>
+    </main>
+    <footer class="footer">MAVIXA · Создавай видео без границ</footer>
+  </div>
+
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    // Здесь будут только публичные данные Supabase. Никогда не вставляй сюда пароль БД или secret/service_role key.
+    const SUPABASE_URL = 'https://cegxwbbzsmjrjmhhzwzx.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'ВСТАВЬ_СЮДА_СВОЙ_PUBLISHABLE_KEY';
+    const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    const $ = (id) => document.getElementById(id);
+    let mode = 'login';
+    const setStatus = (id, message) => { $(id).textContent = message; };
+    const setMode = (next) => {
+      mode = next;
+      $('authTitle').textContent = mode === 'login' ? 'Добро пожаловать в MAVIXA' : 'Создай аккаунт MAVIXA';
+      $('authSubtitle').textContent = mode === 'login' ? 'Войди в свой аккаунт.' : 'Зарегистрируйся, чтобы открыть личный кабинет.';
+      $('signupNameWrap').classList.toggle('hidden', mode !== 'signup');
+      $('mainAuthBtn').textContent = mode === 'login' ? 'Войти' : 'Зарегистрироваться';
+      $('toggleModeBtn').textContent = mode === 'login' ? 'Создать аккаунт' : 'У меня уже есть аккаунт';
+      $('password').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+      setStatus('authStatus','');
+    };
+    $('toggleModeBtn').addEventListener('click', () => setMode(mode === 'login' ? 'signup' : 'login'));
+
+    async function showSession(session) {
+      const signedIn = !!session?.user;
+      $('authPanel').classList.toggle('hidden', signedIn);
+      $('accountPanel').classList.toggle('hidden', !signedIn);
+      if (!signedIn) return;
+      $('userEmail').textContent = session.user.email || '';
+      $('profileName').value = '';
+      const { data } = await supabase.from('profiles').select('display_name').eq('id', session.user.id).maybeSingle();
+      if (data?.display_name) $('profileName').value = data.display_name;
+    }
+
+    $('mainAuthBtn').addEventListener('click', async () => {
+      const email = $('email').value.trim();
+      const password = $('password').value;
+      if (!email || !password) return setStatus('authStatus','Введи электронную почту и пароль.');
+      if (password.length < 6) return setStatus('authStatus','Пароль должен содержать не менее 6 символов.');
+      $('mainAuthBtn').disabled = true;
+      setStatus('authStatus','Подожди, выполняется запрос…');
+      try {
+        if (mode === 'signup') {
+          const displayName = $('displayName').value.trim();
+          const { data, error } = await supabase.auth.signUp({
+            email, password,
+            options: { data: { display_name: displayName }, emailRedirectTo: 'https://mavixa-ai.github.io/' }
+          });
+          if (error) throw error;
+          if (data.session) {
+            await saveProfile(data.user, displayName);
+            await showSession(data.session);
+          } else {
+            setStatus('authStatus','Аккаунт создан. Проверь почту и перейди по ссылке подтверждения, затем вернись на сайт и войди.');
+          }
+        } else {
+          const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          await showSession(data.session);
+        }
+      } catch (e) {
+        setStatus('authStatus', e.message || 'Не удалось выполнить действие. Попробуй ещё раз.');
+      } finally {
+        $('mainAuthBtn').disabled = false;
+      }
+    });
+
+    async function saveProfile(user, displayName) {
+      if (!user) return;
+      const name = (displayName ?? $('profileName').value).trim();
+      const { error } = await supabase.from('profiles').upsert({ id: user.id, display_name: name }, { onConflict: 'id' });
+      if (error) throw error;
+    }
+    $('saveProfileBtn').addEventListener('click', async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      try {
+        await saveProfile(user);
+        setStatus('profileStatus','Профиль сохранён.');
+      } catch (e) { setStatus('profileStatus', e.message || 'Не удалось сохранить профиль.'); }
+    });
+    $('logoutBtn').addEventListener('click', async () => {
+      const { error } = await supabase.auth.signOut();
+      if (error) setStatus('profileStatus', error.message);
+      else { await showSession(null); setMode('login'); }
+    });
+
+    supabase.auth.onAuthStateChange((_event, session) => { showSession(session); });
+    const { data: { session } } = await supabase.auth.getSession();
+    await showSession(session);
+    if (SUPABASE_PUBLISHABLE_KEY.startsWith('ВСТАВЬ_')) {
+      setStatus('authStatus','Перед публикацией нужно вставить публичный Publishable key Supabase в файл.');
+    }
+  </script>
+</body>
+</html>
